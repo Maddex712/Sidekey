@@ -1,10 +1,31 @@
+<p align="center">
+  <img src="docs/sidekey.svg" width="96" alt="Sidekey icon">
+</p>
+
+<h1 align="center">Sidekey</h1>
+
+<p align="center">Double-tap Back to adjust brightness, volume, cooling and performance while you play on an Android handheld.</p>
+
+<p align="center">
+  <a href="https://github.com/Maddex712/Sidekey/stargazers"><img src="https://img.shields.io/github/stars/Maddex712/Sidekey?label=Stars&amp;logo=github" alt="Stars"></a>
+  <a href="https://github.com/Maddex712/Sidekey/releases"><img src="https://img.shields.io/github/downloads/Maddex712/Sidekey/total?label=Downloads&amp;color=brightgreen" alt="Downloads"></a>
+  <a href="https://github.com/Maddex712/Sidekey/releases/latest"><img src="https://img.shields.io/github/v/release/Maddex712/Sidekey?label=Release" alt="Latest release"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Maddex712/Sidekey/releases/latest/download/Sidekey.apk"><img src="https://img.shields.io/badge/Download-Sidekey-008CFF?style=for-the-badge" alt="Download Sidekey APK"></a>
+  <a href="https://discord.gg/vTEKP8wpQm"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="Join the WiiDS Discord"></a>
+  <a href="https://buymeacoffee.com/maddex712"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Maddex712-FFDD00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+</p>
+
+<p align="center">
+  <a href="#get-started">Quick start</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="docs/GUIDE.md">Setup guide</a> ·
+  <a href="https://github.com/Maddex712/Sidekey/releases/latest">Release notes</a>
+</p>
+
 <div align="center">
-
-# Sidekey
-
-**Double-tap Back. Adjust your handheld. Get right back to the game.**
-
-[**Download Sidekey for Android**](https://github.com/Maddex712/Sidekey/releases/latest/download/Sidekey.apk) · [Release notes](https://github.com/Maddex712/Sidekey/releases/latest) · [Setup guide](docs/GUIDE.md)
 
 Android 8+ &nbsp; · &nbsp; Touch and controller &nbsp; · &nbsp; Built for AYN Thor and Odin 3
 
