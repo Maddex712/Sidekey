@@ -30,6 +30,16 @@ class Surface extends LinearLayout {
         setClipToPadding(false);
     }
     int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+    void hint(LinearLayout group,String key,String text){
+        TextView cap=label(key,12,INK);
+        cap.setGravity(Gravity.CENTER);
+        int fill=key.equals("A")?tint.accent():0xffeeeeef;
+        cap.setBackground(gradient(TOP_BOTTOM,9,fill,fill));
+        lift(cap,9,2);
+        group.addView(cap,new LayoutParams(dp(key.length()>1?32:18),dp(18)));
+        TextView t=label(text,12,WHITE);t.setPadding(dp(5),0,dp(12),0);
+        group.addView(t);
+    }
     TextView label(String title,int size,int color){
         TextView t=new TextView(c);
         t.setText(title);t.setTextColor(color);t.setTextSize(size);

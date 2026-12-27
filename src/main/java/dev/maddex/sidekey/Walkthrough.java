@@ -120,8 +120,8 @@ final class Walkthrough extends Surface {
         String[] titles={"Stay in the game","Open Sidekey","Try the sliders","Pick your controls",connected?"Ready to play":"One last step"};
         String[] text={
             "Try the panel here, then adjust brightness, volume and performance while you play.",
-            connected?(shortcut==BackGesture.Shortcut.OFF?"The shortcut is off. Choose one under Button shortcuts in settings.":gesture+" to open the panel. Press B or Back to close it. You can change the shortcut later."):
-            "In Android Accessibility, choose Sidekey and turn it on. Sidekey handles Back and Home locally. It doesn’t read your screen.",
+            connected?(shortcut==BackGesture.Shortcut.OFF?"The shortcut is off. Choose one under Button shortcuts in settings.":gesture+" to open the panel. Press B to close it. In Recent apps, browse with the D-pad, press A to open or X to dismiss with Shizuku."):
+            "In Android Accessibility, choose Sidekey and turn it on. Sidekey handles your button shortcuts locally. It doesn’t read your screen.",
             "Drag the sliders or use the D-pad. Up and down select a row. Left and right adjust it. Only this scene changes.",
             "Choose what to enable now. You can come back later for hardware controls with Shizuku or CPU presets with ClusterTune.",
             connected?"Open Tools to check FPS or save a game profile. In the app, use Appearance to change colors and pin controls.":"Enable Sidekey in Accessibility when you’re ready to use it in a game. You can always find this tour in the app."

@@ -16,10 +16,17 @@ final class GameRules {
     GameRules(Keys service){keys=service;}
     SharedPreferences prefs(){return Setup.prefs(keys);}
     Set<String> enabled(){return new HashSet<>(prefs().getStringSet("gamePackages",Collections.emptySet()));}
+    boolean watchingProfiles;
     void watch(){
+        watchingProfiles=!enabled().isEmpty();
+        updateEvents();
+    }
+    void updateEvents(){
         AccessibilityServiceInfo info=keys.getServiceInfo();
         if(info==null)return;
-        info.eventTypes=enabled().isEmpty()?0:AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+        int types=watchingProfiles||keys.overview.listening()?AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED:0;
+        if(info.eventTypes==types)return;
+        info.eventTypes=types;
         keys.setServiceInfo(info);
     }
     void window(AccessibilityEvent e){

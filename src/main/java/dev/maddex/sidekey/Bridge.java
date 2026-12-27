@@ -24,7 +24,7 @@ final class Bridge {
         if(granted() && helper==null) {
             try {
                 Shizuku.bindUserService(new Shizuku.UserServiceArgs(new ComponentName(c,Control.class))
-                    .daemon(false).processNameSuffix("controls").version(11),connection);
+                    .daemon(false).processNameSuffix("controls").version(12),connection);
             } catch(Exception ignored){}
         }
     }

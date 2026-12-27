@@ -13,6 +13,7 @@ public class Keys extends AccessibilityService {
     static Keys active;
     private Dialog root;
     final GameRules rules=new GameRules(this);
+    final Overview overview=new Overview(this);
     Monitor monitor;
     private long lastDismiss;
     private Panel panel;
@@ -60,16 +61,22 @@ public class Keys extends AccessibilityService {
                     if(panel!=null && panel.page==0)gesture.closed=SystemClock.uptimeMillis();
                     back();
                 }
-                case BACK -> {if(root==null)performGlobalAction(GLOBAL_ACTION_BACK);}
-                case HOME,RECENTS -> {
+                case BACK -> {
+                    if(root==null){
+                        overview.stop();
+                        performGlobalAction(GLOBAL_ACTION_BACK);
+                    }
+                }
+                case RECENTS -> overview.open();
+                case HOME -> {
                     dismiss();
-                    int action=result==BackGesture.Action.HOME?GLOBAL_ACTION_HOME:GLOBAL_ACTION_RECENTS;
-                    if(!performGlobalAction(action))Bridge.toast(this,"System action unavailable");
+                    overview.stop();
+                    if(!performGlobalAction(GLOBAL_ACTION_HOME))Bridge.toast(this,"System action unavailable");
                 }
             }
         });
     }
-    private boolean unlocked(){
+    boolean unlocked(){
         return getSystemService(PowerManager.class).isInteractive() &&
             !getSystemService(KeyguardManager.class).isKeyguardLocked();
     }
@@ -89,10 +96,14 @@ public class Keys extends AccessibilityService {
         registerReceiver(screen,new IntentFilter(Intent.ACTION_SCREEN_OFF));
         Bridge.bind(this);
     }
-    public void onAccessibilityEvent(AccessibilityEvent event){rules.window(event);}
+    public void onAccessibilityEvent(AccessibilityEvent event){
+        overview.window(event);
+        if(rules.watchingProfiles)rules.window(event);
+    }
     public void onInterrupt(){ reset(); }
     private void reset(){
         timer.removeCallbacksAndMessages(null);
+        overview.stop();
         gesture.reset();
         dismiss();
     }
@@ -105,13 +116,17 @@ public class Keys extends AccessibilityService {
         super.onDestroy();
     }
     protected boolean onKeyEvent(KeyEvent e){
+        if(root==null&&overview.button(e))return true;
         int key=switch(e.getKeyCode()){
             case KeyEvent.KEYCODE_BACK -> BackGesture.BACK;
             case KeyEvent.KEYCODE_HOME -> BackGesture.HOME;
             default -> -1;
         };
         if(key<0||!unlocked())return false;
-        if(!gesture.handles(key)&&!(key==BackGesture.BACK&&root!=null))return false;
+        if(!gesture.handles(key)&&!(key==BackGesture.BACK&&root!=null)){
+            if(overview.listening())overview.stop();
+            return false;
+        }
         if(e.getAction()==KeyEvent.ACTION_DOWN&&e.getRepeatCount()==0)
             gesture.press(key,e.getEventTime(),root!=null);
         else if(e.getAction()==KeyEvent.ACTION_UP)
@@ -131,6 +146,7 @@ public class Keys extends AccessibilityService {
     void show(){show(0);}
     void show(int destination){
         if(!unlocked()||active!=this)return;
+        overview.stop();
         if(root!=null){
             if(destination!=0)panel.show(destination);
             return;

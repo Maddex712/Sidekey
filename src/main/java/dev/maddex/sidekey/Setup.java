@@ -111,7 +111,7 @@ public class Setup extends Activity {
             actionsDialog=actions;
         });
         s.row(s.list,"Shortcut timing","Adjust  ›",this::timing);
-        s.list.addView(s.label("Single taps still go Back or Home. For Home + Back, press both together in either order.",14,Surface.MUTED));
+        s.list.addView(s.label("Tap Back once to go back. In Recent apps, use the D-pad to browse, A to open and X to dismiss with Shizuku.",14,Surface.MUTED));
         s.heading("Quick access");
         s.row(s.list,"Open controls",Keys.active==null?"Enable shortcut first":"Try it  ›",()->{
             if(Keys.active!=null)Keys.active.show();
@@ -177,9 +177,19 @@ public class Setup extends Activity {
     static final String[] actionsList={"Open Sidekey","Recent apps","Screenshot","Screen recording","Switch apps","Mute or unmute"};
     static final String[] actionKeys={"open","recent","capture","record","switch","mute"};
     static final BackGesture.Action[] extraActions={BackGesture.Action.CAPTURE,BackGesture.Action.RECORD,BackGesture.Action.SWITCH,BackGesture.Action.MUTE};
+    private static final int RECENT=1;
     static Shortcut shortcut(SharedPreferences p,int index){
-        Shortcut fallback=index==0?Shortcut.BACK_TWO:index==1?Shortcut.HOME_HOLD:Shortcut.OFF;
-        return Shortcut.read(p.getString(actionKeys[index],fallback.name()),fallback);
+        Shortcut fallback=index==0?Shortcut.BACK_TWO:index==RECENT?Shortcut.BACK_HOLD:Shortcut.OFF;
+        String saved=p.getString(actionKeys[index],fallback.name());
+        Shortcut current=Shortcut.read(saved,fallback);
+        if(index!=RECENT)return current;
+        // The service can start before Setup. Resolve the old default here as
+        // well as explicitly saved Home bindings so both see the same choice.
+        EnumSet<Shortcut> taken=EnumSet.noneOf(Shortcut.class);
+        for(int i=0;i<actionKeys.length;i++)if(i!=RECENT)taken.add(shortcut(p,i));
+        Shortcut recent=current.migrateRecents(taken);
+        if(!recent.name().equals(saved))p.edit().putString(actionKeys[index],recent.name()).apply();
+        return recent;
     }
     private void binding(Surface s,int index){
         String label=actionsList[index];
@@ -192,11 +202,14 @@ public class Setup extends Activity {
             card.setBackground(card.tintedGlass());
             card.scroll();
             card.list.addView(card.label(label,21,Surface.WHITE));
-            TextView note=card.label("Choosing an assigned shortcut asks to swap actions.",13,Surface.MUTED);
+            TextView note=card.label(index==RECENT?"Choose a Back shortcut for Recent apps.":
+                "For Home + Back, press both together in either order.",13,Surface.MUTED);
             note.setPadding(card.dp(2),card.dp(6),card.dp(2),card.dp(12));
             card.list.addView(note);
-            Shortcut[] choices={Shortcut.BACK_TWO,Shortcut.HOME_TWO,Shortcut.BACK_THREE,Shortcut.HOME_THREE,
-                Shortcut.BACK_HOLD,Shortcut.HOME_HOLD,Shortcut.BOTH,Shortcut.OFF};
+            Shortcut[] choices=index==RECENT?
+                new Shortcut[]{Shortcut.BACK_TWO,Shortcut.BACK_THREE,Shortcut.BACK_HOLD,Shortcut.OFF}:
+                new Shortcut[]{Shortcut.BACK_TWO,Shortcut.HOME_TWO,Shortcut.BACK_THREE,Shortcut.HOME_THREE,
+                    Shortcut.BACK_HOLD,Shortcut.HOME_HOLD,Shortcut.BOTH,Shortcut.OFF};
             LinearLayout pair=null;
             View selected=null;
             for(int i=0;i<choices.length;i++){
@@ -223,9 +236,10 @@ public class Setup extends Activity {
                     int conflict=-1;
                     for(int j=0;j<actionKeys.length;j++)if(j!=index&&next!=Shortcut.OFF&&shortcut(p,j)==next)conflict=j;
                     int other=conflict;
+                    Shortcut replacement=other==RECENT&&!current.allowedForRecents()?Shortcut.OFF:current;
                     Runnable save=()->{
                         SharedPreferences.Editor edit=p.edit().putString(actionKeys[index],next.name());
-                        if(other>=0)edit.putString(actionKeys[other],current.name());
+                        if(other>=0)edit.putString(actionKeys[other],replacement.name());
                         edit.apply();
                         if(Keys.active!=null)Keys.active.reloadShortcuts();
                         dialog.dismiss();
@@ -233,8 +247,11 @@ public class Setup extends Activity {
                         render();
                     };
                     if(other<0)save.run();
+                    else if(replacement==Shortcut.OFF)new AlertDialog.Builder(this).setTitle("Move "+next.label+"?")
+                        .setMessage("This turns off the shortcut for "+actionsList[other]+".")
+                        .setPositiveButton("Move",(d,n)->save.run()).setNegativeButton("Cancel",null).show();
                     else new AlertDialog.Builder(this).setTitle("Swap with "+actionsList[other]+"?")
-                        .setMessage(actionsList[other]+" will use "+current.label+".")
+                        .setMessage(actionsList[other]+" will use "+replacement.label+".")
                         .setPositiveButton("Swap",(d,n)->save.run()).setNegativeButton("Cancel",null).show();
                 });
             }
@@ -252,7 +269,7 @@ public class Setup extends Activity {
             w.setDimAmount(.76f);
             dialog.show();
             w.setLayout(Math.min(card.dp(436),getWindow().getDecorView().getWidth()-card.dp(24)),
-                Math.min(card.dp(372),getWindow().getDecorView().getHeight()-card.dp(24)));
+                Math.min(card.dp(index==RECENT?260:372),getWindow().getDecorView().getHeight()-card.dp(24)));
             if(selected!=null)selected.requestFocus();
         });
     }

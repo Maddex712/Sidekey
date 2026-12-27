@@ -9,4 +9,5 @@ interface IControl {
     String foreground() = 6;
     String record(int action) = 7;
     String tasks(int switchTo) = 8;
+    boolean overviewKey(boolean dismiss) = 9;
 }

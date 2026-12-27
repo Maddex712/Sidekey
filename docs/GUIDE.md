@@ -24,7 +24,7 @@ Enable the features you want. Sidekey handles button recognition on the device. 
 | **Shizuku** | Elevated access for supported hardware settings, network management, running tasks, recording and some monitor readings. |
 | **ClusterTune** | Reads saved profiles and CPU limits and applies the selected preset through ClusterTune. Review the permissions in its approval prompt. |
 
-With game profiles enabled, Sidekey listens for window changes and checks the foreground app name. It stores your assignments and preferences locally. Wi-Fi credentials go to Android’s Wi-Fi service. Recordings and screenshots can include notifications or information from other apps. Check them before sharing.
+When you open Recent apps through Sidekey, it checks window names to turn on controller actions only in Android’s overview. With game profiles enabled, it also checks the foreground app name to apply your presets. It stores your assignments and preferences locally. Wi-Fi credentials go to Android’s Wi-Fi service. Recordings and screenshots can include notifications or information from other apps. Check them before sharing.
 
 ## Shizuku
 
@@ -36,13 +36,21 @@ If you started Shizuku through debugging, start it again after a restart. Changi
 
 ## Button shortcuts
 
-In **Sidekey → Button shortcuts**, select **Open Sidekey**, **Recent apps** or an action under **More actions**. Select a shortcut or choose **Off**. If another action uses that gesture, Sidekey asks before swapping the two.
+Double-tap **Back** to open Sidekey. Hold **Back** to show Recent apps. One tap goes back. Home keeps its normal behavior unless you assign another action to it.
+
+In **Sidekey → Button shortcuts**, choose **Open Sidekey**, **Recent apps** or an action under **More actions**. Recent apps accepts only a double tap, triple tap or hold of Back, or **Off**. Sidekey asks before swapping or moving an assigned shortcut.
 
 - **Home + Back** works in either order. Hold the first button down while pressing the second.
 - **Tap interval** defaults to 330 ms. A single press on a multi-tap binding waits for that interval before Sidekey sends the Android Back or Home action. If double and triple taps share a button, the double tap also waits for a possible third tap.
 - **Hold duration** defaults to 550 ms. Both values are in **Shortcut timing**.
 
 If you need a faster single Back response, assign the panel to **Hold Back** and remove other multi-tap bindings on Back. Some games use their own button behavior. If you need the original behavior, clear the affected assignments.
+
+### Recent apps
+
+Hold Back or open **Tools → Switch apps → Recent apps**. Press **← / →** to move between cards, **A** to open one, **X** to dismiss one, or **B** to leave. Dismissing a card works like swiping it away. X requires [Shizuku](#shizuku). A may also require it on older versions of Android.
+
+The extra buttons work when Android opens a dedicated Quickstep or System UI overview. If your launcher uses its own switcher, use its native controls. After a minute without button input, reopen Recent apps to reactivate Sidekey’s controls.
 
 ## Game profiles
 
@@ -79,5 +87,7 @@ If the issue persists, [open a report](https://github.com/Maddex712/Sidekey/issu
 ## Updates
 
 Download **Sidekey.apk** from the [latest release](https://github.com/Maddex712/Sidekey/releases/latest) and install it over the existing copy. Matching signing identities let Android keep your settings. If Android reports a package conflict, check whether your existing copy was built with a different key before uninstalling. Uninstalling removes local preferences and game profiles.
+
+If you used a Home shortcut for Recent apps, check **Button shortcuts** after updating. Sidekey chooses the first free Back gesture in the order hold, double tap, triple tap. If all three are assigned, Recent apps stays off until you choose one.
 
 The first preview uses an Android debug signing certificate with app debugging disabled. Compare the APK’s SHA-256 with the checksum on its release page if you need to verify the file.

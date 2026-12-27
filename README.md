@@ -4,7 +4,7 @@
 
 <h1 align="center">Sidekey</h1>
 
-<p align="center">Double-tap Back to adjust brightness, volume, cooling and performance while you play on an Android handheld.</p>
+<p align="center">Double-tap Back for in-game controls. Hold Back to switch apps on your Android handheld.</p>
 
 <p align="center">
   <a href="https://github.com/Maddex712/Sidekey/stargazers"><img src="https://img.shields.io/github/stars/Maddex712/Sidekey?label=Stars&amp;logo=github" alt="Stars"></a>
@@ -21,6 +21,7 @@
 <p align="center">
   <a href="#get-started">Quick start</a> ·
   <a href="#controls">Controls</a> ·
+  <a href="#recent-apps">Recent apps</a> ·
   <a href="docs/GUIDE.md">Setup guide</a> ·
   <a href="https://github.com/Maddex712/Sidekey/releases/latest">Release notes</a>
 </p>
@@ -35,7 +36,7 @@ Android 8+ &nbsp; · &nbsp; Touch and controller &nbsp; · &nbsp; Built for AYN 
 
 </div>
 
-Sidekey puts brightness, media volume, cooling, performance presets and wireless devices in a panel over your game. Use the D-pad and face buttons, or reach over and drag a slider. Hold Home to switch apps.
+Sidekey puts brightness, media volume, cooling, performance presets and wireless devices in a panel over your game. Use the D-pad and face buttons, or reach over and drag a slider.
 
 ## Get started
 
@@ -44,21 +45,48 @@ Sidekey puts brightness, media volume, cooling, performance presets and wireless
 3. Choose **Open Accessibility** and enable **Sidekey**. Back in the app, choose **Open live panel** or double-tap the physical Back button. You can revisit these steps under **Walkthrough**.
 4. Choose **Brightness access** if you want to change screen brightness. For fan modes, performance and refresh rate, follow the [Shizuku setup](docs/GUIDE.md#shizuku).
 
-**Start with just the shortcut.** Opening the panel, adjusting media volume and using Recent apps work without Shizuku. Hardware controls depend on the device and firmware. The game can keep running while the panel is open.
+You can open the panel, adjust media volume and browse Recent apps without Shizuku. Hardware controls depend on your device and firmware.
 
 ## Controls
 
-| Button | Default action |
+| Back button | Default action |
 | --- | --- |
-| Double-tap **Back** | Open Sidekey |
-| Hold **Home** | Show Android’s Recent apps |
+| Tap once | Go back |
+| Double-tap | Open Sidekey over your game |
+| Hold for 550 ms | Show Android’s [Recent apps](#recent-apps) |
+
+### In the panel
+
+| Button | Action |
+| --- | --- |
 | ↑ / ↓ | Move between controls |
 | ← / → | Adjust a slider or change a setting |
 | **A** | Select a row or cycle a hardware setting |
 | **B** or **Back** | Go back one page, or close the main panel |
 | Tap **×** or outside the panel | Close from any page |
 
-In the app, open **Button shortcuts** to use a hold, double tap, triple tap or Home + Back. **More actions** adds shortcuts for screenshots, recording, app switching and mute. [See gesture timing and single-press behavior](docs/GUIDE.md#button-shortcuts).
+### Recent apps
+
+Hold **Back** or choose **Tools → Switch apps → Recent apps**. On supported launchers, Sidekey adds a controller guide below Android’s app cards.
+
+<p align="center">
+  <a href="docs/recents.png"><img src="docs/recents.png" width="800" alt="Android Recent apps on the Odin 3 with Sidekey selected and the controller guide below the cards"></a>
+</p>
+
+| Button | Action |
+| --- | --- |
+| **← / →** | Browse app cards |
+| **A** | Open the selected app |
+| **X** | Dismiss the selected card, like swiping it away. Requires [Shizuku](docs/GUIDE.md#shizuku) |
+| **B** | Leave Recent apps |
+
+Choose **Sidekey → Button shortcuts → Recent apps** to use a double tap, triple tap or hold of Back, or turn the shortcut off. If you previously used Home, Sidekey picks an unused Back gesture when you update. [Check how your shortcut moves](docs/GUIDE.md#updates).
+
+<p align="center">
+  <img src="docs/recents-shortcut.png" width="440" alt="Recent apps shortcut picker with Hold Back selected, plus Double-tap Back, Triple-tap Back and Off">
+</p>
+
+The extra buttons work on Android’s dedicated Quickstep and System UI overview screens. Older Android versions may also need Shizuku for **A**. [See controller support and timing](docs/GUIDE.md#recent-apps).
 
 ## Set up a game
 
@@ -90,10 +118,12 @@ Refresh rate stays separate. **Settings remain in effect after you leave the gam
 ## Make it yours
 
 <p align="center">
-  <img src="buttons.png" width="46%" alt="Choosing between Back and Home gestures">
+  <img src="buttons.png" width="46%" alt="Open Sidekey shortcut picker with Double-tap Back selected">
   &nbsp;
   <img src="colors.png" width="46%" alt="Separate swatches for the panel, buttons and icons with hue and intensity sliders">
 </p>
+
+**Button shortcuts → Open Sidekey** lets you choose how to open the panel. **More actions** adds shortcuts for screenshots, recording, app switching and mute. Home keeps its usual behavior unless you assign it a shortcut.
 
 **Appearance → Panel layout** lets you move a favorite control to the top, reorder rows and hide the ones you rarely use. Hidden controls stay accessible in Tools.
 

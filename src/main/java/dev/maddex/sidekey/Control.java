@@ -2,6 +2,9 @@ package dev.maddex.sidekey;
 
 import android.content.*;
 import android.os.*;
+import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.KeyEvent;
 import android.net.wifi.*;
 import android.bluetooth.*;
 import java.util.*;
@@ -199,6 +202,34 @@ public final class Control extends IControl.Stub {
             }
             return switchTo<0?list.toString():"App is no longer running";
         }catch(Exception e){return error(e);}
+        finally{Binder.restoreCallingIdentity(token);}
+    }
+
+    // Only Enter/Delete, only to the system overview. Recheck foreground here
+    // because a queued action can outlive the accessibility window event.
+    public boolean overviewKey(boolean dismiss){
+        long token=Binder.clearCallingIdentity();
+        try{
+            Context ctx=context();
+            android.app.ActivityManager am=ctx.getSystemService(android.app.ActivityManager.class);
+            List<android.app.ActivityManager.RunningTaskInfo> top=am.getRunningTasks(1);
+            if(top.isEmpty())return false;
+            ComponentName task=top.get(0).topActivity;
+            if(task==null||!RecentsSession.isOverview(task.getPackageName(),task.getClassName()))return false;
+            android.content.pm.ApplicationInfo app=ctx.getPackageManager().getApplicationInfo(task.getPackageName(),0);
+            if((app.flags&android.content.pm.ApplicationInfo.FLAG_SYSTEM)==0)return false;
+            Object input=ctx.getSystemService(Context.INPUT_SERVICE);
+            int code=dismiss?KeyEvent.KEYCODE_DEL:KeyEvent.KEYCODE_ENTER;
+            long now=SystemClock.uptimeMillis();
+            KeyEvent down=new KeyEvent(now,now,KeyEvent.ACTION_DOWN,code,0,0,-1,0,0,InputDevice.SOURCE_KEYBOARD);
+            KeyEvent up=KeyEvent.changeAction(down,KeyEvent.ACTION_UP);
+            if(Build.VERSION.SDK_INT>=33){
+                java.lang.reflect.Method send=input.getClass().getMethod("injectInputEvent",InputEvent.class,int.class,int.class);
+                return (boolean)send.invoke(input,down,1,app.uid)&&(boolean)send.invoke(input,up,1,app.uid);
+            }
+            java.lang.reflect.Method send=input.getClass().getMethod("injectInputEvent",InputEvent.class,int.class);
+            return (boolean)send.invoke(input,down,1)&&(boolean)send.invoke(input,up,1);
+        }catch(Exception e){error(e);return false;}
         finally{Binder.restoreCallingIdentity(token);}
     }
 

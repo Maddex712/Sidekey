@@ -18,8 +18,9 @@ On Windows use `.\gradlew.bat assemblePreview lintPreview`. The preview variant 
 Run these from the repository root with the same JDK on the path for both commands.
 
 ```sh
-javac -d build/checks src/main/java/dev/maddex/sidekey/BackGesture.java checks/BackGestureTest.java
+javac -d build/checks src/main/java/dev/maddex/sidekey/BackGesture.java src/main/java/dev/maddex/sidekey/RecentsSession.java checks/BackGestureTest.java checks/RecentsSessionTest.java
 java -ea -cp build/checks dev.maddex.sidekey.BackGestureTest
+java -ea -cp build/checks dev.maddex.sidekey.RecentsSessionTest
 ```
 
 For a device check, use real hardware buttons. Injected Android key events can bypass the accessibility filter. Check an ordinary single tap, the assigned gesture, a canceled hold, closing with B, and screen lock.

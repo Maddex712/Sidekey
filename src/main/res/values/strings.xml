@@ -1,1 +1,1 @@
-<resources><string name="description">Use physical Back and Home shortcuts for Sidekey and Recent apps. Sidekey filters button presses locally without reading screen content or recording keystrokes.</string></resources>
+<resources><string name="description">Use Back for Sidekey and Recent apps. Sidekey handles button shortcuts locally and checks window changes for controller navigation and game profiles. It does not read screen content or record keystrokes.</string></resources>

@@ -96,16 +96,7 @@ final class Panel extends Surface {
         page=destination;
         show(destination);
     }
-    void hint(String key,String text){
-        TextView cap=label(key,12,INK);
-        cap.setGravity(Gravity.CENTER);
-        cap.setBackground(key.equals("A")?gradient(TOP_BOTTOM,9,tint.accent(),tint.accent())
-            :gradient(TOP_BOTTOM,9,0xffeeeeef,0xffeeeeef));
-        lift(cap,9,2);
-        help.addView(cap,new LayoutParams(dp(key.length()>1?32:18),dp(18)));
-        TextView t=label(text,12,WHITE);t.setPadding(dp(5),0,dp(12),0);
-        help.addView(t);
-    }
+    void hint(String key,String text){hint(help,key,text);}
     boolean live(int token){return generation==token&&isAttachedToWindow();}
     @Override protected void onDetachedFromWindow(){
         generation++;wireless.stop();keys.monitor.leave();
@@ -225,7 +216,7 @@ final class Panel extends Surface {
     }
     void switchApps(){
         int token=generation;
-        row(list,"Recent apps","Android  ›",()->{close.run();keys.performGlobalAction(Keys.GLOBAL_ACTION_RECENTS);});
+        row(list,"Recent apps","Android  ›",keys.overview::open);
         TextView status=message("Looking up running apps…");
         post(()->Bridge.queue.execute(()->{
             String result;
@@ -244,7 +235,7 @@ final class Panel extends Surface {
                             close.run();
                             Bridge.queue.execute(()->{
                                 try{if("OK".equals(Bridge.helper.tasks(id)))return;}catch(Exception ignored){}
-                                Bridge.ui.post(()->keys.performGlobalAction(Keys.GLOBAL_ACTION_RECENTS));
+                                Bridge.ui.post(keys.overview::open);
                             });
                         });
                     }
