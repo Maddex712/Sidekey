@@ -92,7 +92,7 @@ final class Wireless {
             String key=field.getText().toString();
             if(needs&&key.isEmpty()){field.requestFocus();return;}
             p.applying=true;
-            status.setText("Connecting…");field.setText("");
+            status.setText(R.string.connecting);field.setText("");
             worker.execute(()->{
                 String result;
                 try{result=Bridge.helper.join(name,id,type,key);}catch(Exception e){result="Connection unavailable";}
@@ -141,7 +141,7 @@ final class Wireless {
         else p.c.registerReceiver(receiver,filter);
         if(!a.isDiscovering()){
             scanning=a.startDiscovery();
-            if(!scanning)status.setText("Showing paired devices. Discovery unavailable.");
+            if(!scanning)status.setText(R.string.discovery_unavailable);
         }
     }
     void device(){
@@ -153,16 +153,16 @@ final class Wireless {
         if(!paired){
             p.row(p.list,"Pair","",()->{
                 if(device.createBond()){
-                    status.setText("Confirm the Android pairing prompt.");
+                    status.setText(R.string.confirm_pairing);
                     p.postDelayed(new Runnable(){
                         int attempts;
                         public void run(){
                             if(!p.live(token))return;
                             if(device.getBondState()==BluetoothDevice.BOND_BONDED){p.show(11);return;}
-                            if(++attempts<35)p.postDelayed(this,1000);else status.setText("Pairing did not finish.");
+                            if(++attempts<35)p.postDelayed(this,1000);else status.setText(R.string.pairing_timeout);
                         }
                     },1000);
-                }else status.setText("Pairing could not start.");
+                }else status.setText(R.string.pairing_failed);
             });
         }else{
             for(boolean connect:new boolean[]{true,false}){

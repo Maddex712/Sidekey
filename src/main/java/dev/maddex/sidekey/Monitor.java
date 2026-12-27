@@ -13,13 +13,16 @@ final class Monitor {
     final WindowManager wm;
     final Handler main=new Handler(Looper.getMainLooper());
     final ExecutorService io=Executors.newSingleThreadExecutor();
-    TextView hud;
+    TextView hud,note;
     volatile boolean pinned;
     boolean recording,busy,disposed;
     volatile TextView[] details;
-    long started;
-    String summary="Sampling…";
-    Monitor(Keys s){service=s;wm=s.getSystemService(WindowManager.class);}
+    long started,nextBind;
+    String summary;
+    Monitor(Keys s){
+        service=s;wm=s.getSystemService(WindowManager.class);
+        summary=s.getString(R.string.monitor_sampling);
+    }
     void page(Panel p){
         String[] names={"Presented frames","CPU temperature","Battery temperature","Battery power","Estimated time"};
         details=new TextView[names.length];
@@ -36,12 +39,12 @@ final class Monitor {
         p.row(p.list,pinned?"Hide performance overlay":"Show during play",pinned?"On":"Off",()->{
             pinned=!pinned;display();p.show(7);
         });
-        p.note("FPS counts frames presented by the game. Battery time estimates use the current load.");
+        note=p.message(service.getString(R.string.monitor_sampling));
         tick();
     }
-    void leave(){details=null;}
+    void leave(){details=null;note=null;}
     void dispose(){
-        disposed=true;main.removeCallbacksAndMessages(null);pinned=false;details=null;
+        disposed=true;main.removeCallbacksAndMessages(null);pinned=false;leave();
         if(recording&&Bridge.helper!=null)Bridge.queue.execute(()->{try{Bridge.helper.record(2);}catch(Exception ignored){}});
         recording=false;display();io.shutdownNow();
     }
@@ -63,32 +66,47 @@ final class Monitor {
             try{wm.addView(hud,params);}catch(RuntimeException e){hud=null;return;}
         }
         long seconds=(SystemClock.elapsedRealtime()-started)/1000;
-        hud.setText((recording?String.format(Locale.ROOT,"● REC  %d:%02d    ",seconds/60,seconds%60):"")+(pinned?summary:""));
+        String stats=pinned?summary:"";
+        hud.setText(recording?service.getString(R.string.recording_status,seconds/60,seconds%60,stats):stats);
     }
     String[] sample(){
         String fps="—",cpu="—";
-        try{
-            String[] data=Bridge.helper.metrics().split(",");
-            if(!data[0].equals("-1"))fps=data[0];
-            if(!data[1].equals("0"))cpu=data[1]+" °C";
-        }catch(Exception ignored){}
+        IControl helper=Bridge.helper;
+        boolean connected=false;
+        if(helper!=null)try{
+            String[] data=helper.metrics().split(",");
+            if(data.length==2){
+                connected=true;
+                if(!data[0].equals("-1"))fps=data[0];
+                if(!data[1].equals("0"))cpu=data[1]+" °C";
+            }
+        }catch(RemoteException|RuntimeException ignored){}
         BatteryManager b=service.getSystemService(BatteryManager.class);
         Intent info=service.registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         int amps=b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
         int charge=b.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
         int voltage=info==null?0:info.getIntExtra(BatteryManager.EXTRA_VOLTAGE,0);
         boolean plugged=info!=null&&info.getIntExtra(BatteryManager.EXTRA_PLUGGED,0)!=0;
-        String temp=info==null?"—":String.format(Locale.ROOT,"%.1f °C",info.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,0)/10f);
+        String temp=info==null||!info.hasExtra(BatteryManager.EXTRA_TEMPERATURE)?"—":String.format(Locale.ROOT,"%.1f °C",info.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,0)/10f);
         String power=amps==Integer.MIN_VALUE||voltage<=0?"—":String.format(Locale.ROOT,"%.1f W",Math.abs((double)amps)*voltage/1e9);
         long minutes=amps< -10000&&amps!=Integer.MIN_VALUE&&charge>0?60L*charge/(-amps):0;
         String time=plugged?"Plugged in":minutes==0?"Unavailable":(minutes/60)+" h "+(minutes%60)+" min";
-        return new String[]{fps+" FPS    CPU "+cpu+"    "+power,
-            fps+" FPS",cpu,temp,power,time};
+        int help=!connected?R.string.monitor_connect:
+            fps.equals("—")||cpu.equals("—")?R.string.monitor_unavailable:R.string.monitor_help;
+        String overlay=connected?service.getString(R.string.monitor_overlay,fps,cpu,power)
+            :service.getString(R.string.monitor_offline,power);
+        return new String[]{overlay,fps+" FPS",cpu,temp,power,time,service.getString(help)};
     }
     final Runnable next=this::tick;
     void tick(){
         if(disposed||busy||(!recording&&!pinned&&details==null))return;
         busy=true;main.removeCallbacks(next);
+        IControl helper=Bridge.helper;
+        long now=SystemClock.elapsedRealtime();
+        if((pinned||details!=null)&&now>=nextBind&&(helper==null||!helper.asBinder().isBinderAlive())){
+            nextBind=now+10000;
+            Bridge.bind(service);
+        }
         io.execute(()->{
             String[] result=null;
             try{if(details!=null||pinned)result=sample();}catch(Exception ignored){}
@@ -97,7 +115,10 @@ final class Monitor {
                 busy=false;if(disposed)return;
                 if(stats!=null){
                     summary=stats[0];
-                    if(details!=null)for(int i=0;i<details.length;i++)details[i].setText(stats[i+1]);
+                    if(details!=null){
+                        for(int i=0;i<details.length;i++)details[i].setText(stats[i+1]);
+                        note.setText(stats[stats.length-1]);
+                    }
                 }
                 if(recording&&SystemClock.elapsedRealtime()-started>=179000)record(false);
                 display();

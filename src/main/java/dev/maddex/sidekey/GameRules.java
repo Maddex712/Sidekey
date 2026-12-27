@@ -85,10 +85,10 @@ final class GameRules {
             Bridge.ui.post(()->{
                 if(!p.live(token))return;
                 if(!p.ayn||name.isEmpty()||name.equals(keys.getPackageName())){
-                    status.setText("Open Sidekey over a game on Thor or Odin 3 with Shizuku running.");return;
+                    status.setText(R.string.profile_required);return;
                 }
                 String label=label(keys,name);
-                status.setText(label+"\n"+p.performance()+" · "+p.fan());
+                status.setText(keys.getString(R.string.profile_status,label,p.performance(),p.fan()));
                 Tuning.active(keys,(id,limits)->{
                     if(!p.live(token))return;
                     String preset="";

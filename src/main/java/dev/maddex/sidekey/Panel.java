@@ -14,6 +14,8 @@ import java.util.*;
 import java.util.function.*;
 import org.json.*;
 
+// Created by Keys with the active service, dismissal callback and destination. Never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class Panel extends Surface {
     final Runnable close;
     final ContentResolver cr;
@@ -32,11 +34,7 @@ final class Panel extends Surface {
     final List<Runnable> hardwareSync=new ArrayList<>();
     @Override void focus(View v){
         super.focus(v);
-        v.setFocusableInTouchMode(true);
-        v.setOnTouchListener((item,e)->{
-            if(e.getActionMasked()==MotionEvent.ACTION_DOWN)item.requestFocus();
-            return false;
-        });
+        focusOnTouch(v);
     }
     Panel(Context context,Runnable dismiss,int destination){
         super(context);
@@ -226,7 +224,7 @@ final class Panel extends Surface {
                 if(!live(token))return;
                 try{
                     JSONArray tasks=new JSONArray(response);
-                    status.setText("Running apps");
+                    status.setText(R.string.running_apps);
                     for(int i=0;i<tasks.length();i++){
                         JSONObject task=tasks.getJSONObject(i);
                         int id=task.getInt("id");
@@ -234,12 +232,15 @@ final class Panel extends Surface {
                         row(list,GameRules.label(c,pkg),"Switch",()->{
                             close.run();
                             Bridge.queue.execute(()->{
-                                try{if("OK".equals(Bridge.helper.tasks(id)))return;}catch(Exception ignored){}
+                                try{
+                                    String statusCode=Bridge.helper.tasks(id);
+                                    if(ShellServices.SWITCHED.equals(statusCode)||ShellServices.FOCUS_CHANGED.equals(statusCode))return;
+                                }catch(Exception ignored){}
                                 Bridge.ui.post(keys.overview::open);
                             });
                         });
                     }
-                }catch(Exception e){status.setText("Connect Shizuku for individual app shortcuts.");}
+                }catch(Exception e){status.setText(R.string.connect_for_apps);}
             });
         }));
     }
@@ -354,7 +355,7 @@ final class Panel extends Surface {
             String id=p.optString("id");
             LinearLayout r=row(list,p.optString("name"),"Apply",()->{
                 if(applying)return;
-                applying=true;status.setText("Applying "+p.optString("name")+"…");
+                applying=true;status.setText(c.getString(R.string.applying_preset,p.optString("name")));
                 Tuning.call(c,id,()->{applying=false;update.run();});
             });
             values.put(id,(TextView)r.getChildAt(1));
@@ -386,8 +387,9 @@ final class Panel extends Surface {
         LinearLayout r=row(list,title,"",()->launch(new Intent(action)));
         TextView val=(TextView)r.getChildAt(1);
         Runnable sync=()->{
-            val.setText((on.getAsBoolean()?"●   On":"○   Off")+(Bridge.helper==null?"  ›":""));
-            val.setTextColor(on.getAsBoolean()?MINT:MUTED);
+            boolean enabled=on.getAsBoolean();
+            val.setText(c.getString(enabled?R.string.wireless_on:R.string.wireless_off,Bridge.helper==null?"  ›":""));
+            val.setTextColor(enabled?MINT:MUTED);
         };
         sync.run();
         if(Bridge.helper!=null){
@@ -395,7 +397,7 @@ final class Panel extends Surface {
                 if(r.getTag()!=null)return;
                 r.setTag(true);
                 boolean enable=!on.getAsBoolean();
-                val.setText("Switching…");
+                val.setText(R.string.switching);
                 Bridge.update(c,()->Bridge.set(c,key,enable?"enable":"disable"),new Runnable(){
                     int attempts;
                     public void run(){
@@ -441,7 +443,7 @@ final class Panel extends Surface {
         r.addView(glyph,new LayoutParams(dp(22),dp(22)));
         TextView percent=label("",13,WHITE);
         percent.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
-        percent.setText(Math.round(100f*initial/Math.max(1,max))+"%");
+        percent.setText(c.getString(R.string.percent_value,Math.round(100f*initial/Math.max(1,max))));
         SeekBar bar=new GlassSlider(c,title,tint.accent());
         if(title.equals("Brightness"))bar.setMin(1);
         bar.setMax(max);bar.setProgress(initial);
@@ -449,7 +451,7 @@ final class Panel extends Surface {
             public void onStartTrackingTouch(SeekBar b){r.requestFocus();}
             public void onStopTrackingTouch(SeekBar b){}
             public void onProgressChanged(SeekBar b,int v,boolean fromUser){
-                percent.setText(Math.round(100f*v/Math.max(1,max))+"%");
+                percent.setText(c.getString(R.string.percent_value,Math.round(100f*v/Math.max(1,max))));
                 b.invalidate();
                 update.accept(v);
             }

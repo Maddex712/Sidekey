@@ -87,6 +87,16 @@ class Surface extends LinearLayout {
         a.setInterpolator(new android.view.animation.PathInterpolator(.2f,0f,0f,1f));
         return a.setDuration(duration);
     }
+    // This listener only moves focus. Returning false leaves click detection
+    // and performClick to View, including cancellation on a scroll.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    static void focusOnTouch(View v){
+        v.setFocusableInTouchMode(true);
+        v.setOnTouchListener((item,event)->{
+            if(event.getActionMasked()==MotionEvent.ACTION_DOWN)item.requestFocus();
+            return false;
+        });
+    }
     void focus(View v){
         int[] pressed={android.R.attr.state_pressed},focused={android.R.attr.state_focused};
         StateListDrawable states=new StateListDrawable();

@@ -7,6 +7,8 @@ import android.provider.Settings;
 import android.view.*;
 import android.widget.*;
 
+// Created by Setup with saved progress and a completion callback. Never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class Walkthrough extends Surface {
     static final int LAST=4;
     private final Setup app;
@@ -78,11 +80,7 @@ final class Walkthrough extends Surface {
     }
     @Override void focus(View v){
         super.focus(v);
-        v.setFocusableInTouchMode(true);
-        v.setOnTouchListener((item,event)->{
-            if(event.getActionMasked()==MotionEvent.ACTION_DOWN)item.requestFocus();
-            return false;
-        });
+        focusOnTouch(v);
     }
     private void access(){
         if(Keys.active!=null)Keys.active.show();
@@ -221,13 +219,13 @@ final class Walkthrough extends Surface {
         percent.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
         GlassSlider slider=new GlassSlider(c,"Practice "+name,tint.accent());
         slider.setMax(100);slider.setProgress(brightness?dusk.light:volume);
-        percent.setText(slider.getProgress()+"%");
+        percent.setText(c.getString(R.string.percent_value,slider.getProgress()));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar b){r.requestFocus();}
             public void onStopTrackingTouch(SeekBar b){}
             public void onProgressChanged(SeekBar b,int value,boolean user){
                 if(brightness){dusk.light=value;dusk.invalidateSelf();}else volume=value;
-                percent.setText(value+"%");b.invalidate();
+                percent.setText(c.getString(R.string.percent_value,value));b.invalidate();
             }
         });
         LayoutParams lp=new LayoutParams(0,-1,1);lp.leftMargin=dp(6);r.addView(slider,lp);

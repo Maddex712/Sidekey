@@ -78,7 +78,7 @@ The **Radio power** section turns Wi-Fi or Bluetooth on and off. Use the rows un
 | Brightness changes back | Check **Brightness access** and whether automatic brightness or the device’s own performance software is adjusting it. |
 | Hardware opens Quick Settings | Check that Shizuku is running and Sidekey is authorized. Reopen the panel. |
 | A setting does not stick | Firmware can tie fan mode to performance. Set performance first and the fan last. Only supported refresh rates appear. |
-| The monitor shows a dash | Shizuku or a sensor reading may be unavailable. FPS needs an active game surface. It measures presented frames, which may differ from game logic speed. Estimated runtime changes with load. |
+| The monitor shows a dash | If you see **Shizuku unavailable**, start Shizuku and authorize Sidekey. Battery power works independently. With Shizuku connected, try **Show during play** and resume the game. FPS counts recent frames presented by the app and can differ from game logic speed. A dash means Android did not expose recent frame timings or a readable CPU temperature. Estimated runtime changes with load. |
 | Capture is blank | Some games and protected screens restrict capture. Try another app to check whether the issue is game-specific. |
 | A network or accessory is missing | Check radio power, Nearby devices permission for Bluetooth and Shizuku for Wi-Fi. Let the scan finish before refreshing. |
 

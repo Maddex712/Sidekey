@@ -5,6 +5,8 @@ import android.graphics.*;
 import android.widget.SeekBar;
 
 /** Keep Android's drag, keyboard and accessibility behavior on the same axis. */
+// Built in code with a required label and accent color. Never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class GlassSlider extends SeekBar {
     private final float d;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);

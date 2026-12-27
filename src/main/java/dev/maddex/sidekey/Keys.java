@@ -177,7 +177,7 @@ public class Keys extends AccessibilityService {
         drawer.setCancelable(false);
         Window window=drawer.getWindow();
         window.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY);
-        window.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        window.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
         window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN |
                 WindowManager.LayoutParams.FLAG_DIM_BEHIND | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
         window.setDimAmount(.17f);

@@ -1,20 +1,22 @@
-plugins { id 'com.android.application' version '8.5.2' }
+plugins { id 'com.android.application' version '9.5.3' }
 android {
-    namespace 'dev.maddex.sidekey'
-    compileSdk 34
+    namespace = 'dev.maddex.sidekey'
+    compileSdk = 34
     defaultConfig {
-        minSdk 26
-        targetSdk 34
-        versionCode 16
-        versionName '0.13.1'
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 17
+        versionName = '0.13.2'
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
 android.buildFeatures.aidl = true
 dependencies {
+    // Shizuku's public API uses these annotations but declares them only at runtime.
+    compileOnly 'androidx.annotation:annotation:1.3.0'
     implementation 'dev.rikka.shizuku:api:13.1.5'
     implementation 'dev.rikka.shizuku:provider:13.1.5'
 }
@@ -22,8 +24,8 @@ dependencies {
 android.buildTypes {
     preview {
         initWith release
-        signingConfig project.android.signingConfigs.debug
+        signingConfig = project.android.signingConfigs.debug
         matchingFallbacks = ['release']
-        debuggable false
+        debuggable = false
     }
 }

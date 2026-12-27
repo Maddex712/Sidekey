@@ -146,7 +146,8 @@ final class Tint {
                     title.setCompoundDrawables(new Glyph(getContext(),part==0?"panel":part==1?"buttons":"Hardware",ink,18),null,null,null);
                     title.setCompoundDrawablePadding((int)(6*d));
                 }
-            }else title.setText(labels[active]+(mode==1?" hue    "+hue[active]+"°":" intensity    "+strength[active]+"%"));
+            }else title.setText(getResources().getString(mode==1?R.string.color_hue:R.string.color_intensity,
+                labels[active],mode==1?hue[active]:strength[active]));
             track.invalidate();
         }
         int swatch(int h){return Color.HSVToColor(new float[]{h,.73f,1});}

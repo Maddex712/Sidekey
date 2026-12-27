@@ -16,6 +16,11 @@ import org.json.*;
 // Do not request shell permissions from the foreground application.
 @android.annotation.SuppressLint("MissingPermission")
 public final class Control extends IControl.Stub {
+    private final ShellServices services;
+    // Shizuku 13+ supplies a Context. Older servers require the no-arg constructor.
+    public Control(Context context){services=new ShellServices(context);}
+    public Control(){this(null);}
+
     public void destroy(){ if(recorder!=null&&recorder.isAlive())record(2); System.exit(0); }
     private boolean run(String... args) throws Exception {
         java.lang.Process p = new ProcessBuilder(args).redirectErrorStream(true).start();
@@ -47,28 +52,6 @@ public final class Control extends IControl.Stub {
         } catch(Exception e) { return false; }
     }
 
-    private Context shell;
-    private synchronized Context context() throws Exception {
-        if(shell==null){
-            Class<?> at=Class.forName("android.app.ActivityThread");
-            Object thread=at.getMethod("currentActivityThread").invoke(null);
-            Context system=(Context)at.getMethod("getSystemContext").invoke(thread);
-            shell=system.createPackageContext("com.android.shell",0);
-        }
-        return shell;
-    }
-    private WifiManager wifi() throws Exception {
-        // A user service runs as the Android shell. Use that package for the Wi-Fi
-        // service as the system context's application belongs to a different UID.
-        Context caller=new ContextWrapper(context()){
-            @Override public String getOpPackageName(){return "com.android.shell";}
-            @Override public Context getApplicationContext(){return this;}
-        };
-        Class<?> api=Class.forName("android.net.wifi.IWifiManager");
-        IBinder binder=(IBinder)Class.forName("android.os.ServiceManager").getMethod("getService",String.class).invoke(null,"wifi");
-        Object service=Class.forName(api.getName()+"$Stub").getMethod("asInterface",IBinder.class).invoke(null,binder);
-        return WifiManager.class.getConstructor(Context.class,api,Looper.class).newInstance(caller,service,Looper.getMainLooper());
-    }
     private String error(Exception e){
         android.util.Log.w("SidekeyService","Operation unavailable: "+e.getClass().getSimpleName());
         return "Unavailable on this firmware";
@@ -91,7 +74,7 @@ public final class Control extends IControl.Stub {
     public String networks(boolean rescan){
         long token=Binder.clearCallingIdentity();
         try{
-            WifiManager wifi=wifi();
+            WifiManager wifi=services.wifi();
             if(!wifi.isWifiEnabled())return "Wi-Fi is off";
             boolean started=rescan&&wifi.startScan();
             if(started)Thread.sleep(2400);
@@ -125,7 +108,7 @@ public final class Control extends IControl.Stub {
     public String join(String ssid,int id,String type,String password){
         long token=Binder.clearCallingIdentity();
         try{
-            WifiManager wifi=wifi();
+            WifiManager wifi=services.wifi();
             if(!wifi.isWifiEnabled())return "Wi-Fi is off";
             if(id<0){
                 WifiConfiguration network=new WifiConfiguration();
@@ -155,7 +138,7 @@ public final class Control extends IControl.Stub {
     public String bluetooth(String address,boolean connect){
         long token=Binder.clearCallingIdentity();
         try{
-            BluetoothDevice d=context().getSystemService(BluetoothManager.class).getAdapter().getRemoteDevice(address);
+            BluetoothDevice d=services.context().getSystemService(BluetoothManager.class).getAdapter().getRemoteDevice(address);
             if(d.getBondState()!=BluetoothDevice.BOND_BONDED)return "Pair the device first";
             Object result=BluetoothDevice.class.getMethod(connect?"connect":"disconnect").invoke(d);
             if(Boolean.FALSE.equals(result)||result instanceof Integer n&&n!=0)return "Bluetooth request refused";
@@ -185,18 +168,13 @@ public final class Control extends IControl.Stub {
     public String tasks(int switchTo){
         long token=Binder.clearCallingIdentity();
         try{
-            android.app.ActivityManager am=context().getSystemService(android.app.ActivityManager.class);
+            android.app.ActivityManager am=services.context().getSystemService(android.app.ActivityManager.class);
             JSONArray list=new JSONArray();
-            for(android.app.ActivityManager.RunningTaskInfo task:am.getRunningTasks(24)){
+            List<android.app.ActivityManager.RunningTaskInfo> tasks=am.getRunningTasks(24);
+            for(android.app.ActivityManager.RunningTaskInfo task:tasks){
                 if(task.topActivity==null||task.id<0)continue;
                 if(switchTo>=0&&task.id==switchTo){
-                    if(Build.VERSION.SDK_INT>=29){
-                        Object manager=Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null);
-                        int status=(Integer)Class.forName("android.app.IActivityTaskManager")
-                            .getMethod("startActivityFromRecents",int.class,Bundle.class).invoke(manager,task.id,null);
-                        if(status<0)return "Could not switch tasks";
-                    }else am.moveTaskToFront(task.id,0);
-                    return "OK";
+                    return services.switchTask(am,task,tasks.get(0).id);
                 }
                 list.put(new JSONObject().put("id",task.id).put("app",task.topActivity.getPackageName()));
             }
@@ -210,7 +188,7 @@ public final class Control extends IControl.Stub {
     public boolean overviewKey(boolean dismiss){
         long token=Binder.clearCallingIdentity();
         try{
-            Context ctx=context();
+            Context ctx=services.context();
             android.app.ActivityManager am=ctx.getSystemService(android.app.ActivityManager.class);
             List<android.app.ActivityManager.RunningTaskInfo> top=am.getRunningTasks(1);
             if(top.isEmpty())return false;
@@ -234,59 +212,68 @@ public final class Control extends IControl.Stub {
     }
 
     private final ArrayList<File> sensors=new ArrayList<>();
-    private boolean checked;
+    private long nextScan;
+    private static String readLine(File file)throws IOException{
+        try(BufferedReader in=new BufferedReader(new FileReader(file))){return in.readLine();}
+    }
     private double temperature()throws Exception{
-        if(!checked){
-            checked=true;
-            File[] zones=new File("/sys/class/thermal").listFiles();
+        long now=SystemClock.elapsedRealtime();
+        if(now>=nextScan){
+            nextScan=now+60000;
+            sensors.clear();
+            File[] zones;
+            try{zones=new File("/sys/class/thermal").listFiles();}
+            catch(SecurityException ignored){zones=null;}
             if(zones!=null)for(File zone:zones){
                 if(!zone.getName().startsWith("thermal_zone"))continue;
-                try(BufferedReader in=new BufferedReader(new FileReader(new File(zone,"type")))){
-                    String name=in.readLine();
-                    if(name!=null&&name.startsWith("cpu"))sensors.add(new File(zone,"temp"));
-                }catch(IOException ignored){}
+                try{
+                    if(Performance.cpuZone(readLine(new File(zone,"type"))))sensors.add(new File(zone,"temp"));
+                }catch(IOException|SecurityException ignored){}
             }
         }
         double hottest=0;
-        for(File file:sensors)try(BufferedReader in=new BufferedReader(new FileReader(file))){
-            double t=Double.parseDouble(in.readLine())/1000;
-            if(t>0&&t<130)hottest=Math.max(hottest,t);
-        }catch(Exception ignored){}
-        return hottest;
+        for(File file:sensors)try{
+            hottest=Math.max(hottest,Performance.degrees(readLine(file)));
+        }catch(IOException|SecurityException ignored){}
+        if(hottest>0)return hottest;
+        return Performance.thermalCpu(output("/system/bin/dumpsys","-t","1","thermalservice"));
     }
-    private String layer="";
-    private long lastLayer;
-    private double frames()throws Exception{
+
+    private final Performance.FrameSampler sampler=new Performance.FrameSampler();
+    private long nextLayers;
+    private String monitorApp(){
+        // Some firmware omits topResumedActivity from dumpsys activity.
+        long token=Binder.clearCallingIdentity();
+        try{
+            android.app.ActivityManager am=services.context().getSystemService(android.app.ActivityManager.class);
+            ComponentName top=am.getRunningTasks(1).get(0).topActivity;
+            if(top!=null)return top.getPackageName();
+        }catch(Exception ignored){}
+        finally{Binder.restoreCallingIdentity(token);}
+        return foreground();
+    }
+    private int frameRate(String name){
+        try{
+            String dump=output("/system/bin/dumpsys","-t","1","SurfaceFlinger","--latency",name);
+            return Performance.fps(dump,System.nanoTime());
+        }catch(Exception ignored){return -1;}
+    }
+    private int frames()throws Exception{
         long now=SystemClock.elapsedRealtime();
-        if(layer.isEmpty()||now-lastLayer>5000){
-            String app=foreground();
-            lastLayer=now;layer="";
-            if(app.isEmpty())return -1;
-            for(String l:output("/system/bin/dumpsys","SurfaceFlinger","--list").split("\n")){
-                if(!l.contains(app)||!l.contains("BLAST")||l.contains("Background"))continue;
-                layer=l;
-                if(l.contains("SurfaceView"))break;
-            }
+        if(now>=nextLayers){
+            String app=monitorApp();
+            String dump=app.isEmpty()?"":output("/system/bin/dumpsys","-t","1","SurfaceFlinger","--list");
+            sampler.update(Performance.layers(app,dump));
+            nextLayers=now+5000;
         }
-        if(layer.isEmpty())return -1;
-        String lines=output("/system/bin/dumpsys","SurfaceFlinger","--latency",layer);
-        long end=System.nanoTime(),first=end,last=0;
-        int count=0;
-        for(String line:lines.split("\n")){
-            String[] fields=line.trim().split("\\s+");
-            if(fields.length<3)continue;
-            long shown;
-            try{shown=Long.parseLong(fields[1]);}catch(NumberFormatException ex){continue;}
-            if(shown<=last||shown>end||end-shown>1_200_000_000L)continue;
-            first=Math.min(first,shown);last=shown;count++;
-        }
-        return count<3||last==first||end-last>500_000_000L?-1:(count-1)*1e9/(last-first);
+        return sampler.sample(this::frameRate);
     }
     public synchronized String metrics(){
-        double fps=-1,cpu=0;
+        int fps=-1;
+        double cpu=0;
         try{fps=frames();}catch(Exception ignored){}
         try{cpu=temperature();}catch(Exception ignored){}
-        return Math.round(fps)+","+Math.round(cpu);
+        return fps+","+Math.round(cpu);
     }
     private java.lang.Process recorder;
     private int recorderPid;
@@ -297,7 +284,7 @@ public final class Control extends IControl.Stub {
             if(action==0)return recorder==null?"Idle":"Recording";
             if(action==1){
                 if(recorder!=null)return "Recording";
-                File dir=new File("/sdcard/Movies/Sidekey");
+                File dir=new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES),"Sidekey");
                 if(!dir.isDirectory()&&!dir.mkdirs())return "Movies folder unavailable";
                 clip=new File(dir,"Sidekey-"+System.currentTimeMillis()+".mp4");
                 recorder=new ProcessBuilder("/system/bin/sh","-c",

@@ -1,1 +1,27 @@
-<resources><string name="description">Use Back for Sidekey and Recent apps. Sidekey handles button shortcuts locally and checks window changes for controller navigation and game profiles. It does not read screen content or record keystrokes.</string></resources>
+<resources>
+    <string name="description">Use Back for Sidekey and Recent apps. Sidekey handles button shortcuts locally and checks window changes for controller navigation and game profiles. It does not read screen content or record keystrokes.</string>
+    <string name="monitor_sampling">Sampling…</string>
+    <string name="monitor_connect">Start Shizuku and authorize Sidekey for FPS and CPU temperature. Battery readings work independently.</string>
+    <string name="monitor_unavailable">Shizuku connected. FPS needs an active game surface. A dash means no recent frames or no readable CPU sensor.</string>
+    <string name="monitor_help">FPS counts frames presented by the game. Battery time estimates use the current load.</string>
+    <string name="monitor_overlay">"%1$s FPS    CPU %2$s    %3$s"</string>
+    <string name="monitor_offline">"Shizuku unavailable    %1$s"</string>
+    <string name="recording_status">"● REC  %1$d:%2$02d    %3$s"</string>
+
+    <string name="profile_required">Open Sidekey over a game on Thor or Odin 3 with Shizuku running.</string>
+    <string name="profile_status">%1$s\n%2$s · %3$s</string>
+    <string name="running_apps">Running apps</string>
+    <string name="connect_for_apps">Connect Shizuku for individual app shortcuts.</string>
+    <string name="applying_preset">Applying %1$s…</string>
+    <string name="wireless_on">"●   On%1$s"</string>
+    <string name="wireless_off">"○   Off%1$s"</string>
+    <string name="switching">Switching…</string>
+    <string name="percent_value">%1$d%%</string>
+    <string name="color_hue">"%1$s hue    %2$d°"</string>
+    <string name="color_intensity">"%1$s intensity    %2$d%%"</string>
+    <string name="connecting">Connecting…</string>
+    <string name="discovery_unavailable">Showing paired devices. Discovery unavailable.</string>
+    <string name="confirm_pairing">Confirm the Android pairing prompt.</string>
+    <string name="pairing_timeout">Pairing did not finish.</string>
+    <string name="pairing_failed">Pairing could not start.</string>
+</resources>
