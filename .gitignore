@@ -11,3 +11,6 @@
 *.log
 .env
 .DS_Store
+
+*.p12
+*.pass

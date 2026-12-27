@@ -90,4 +90,4 @@ Download **Sidekey.apk** from the [latest release](https://github.com/Maddex712/
 
 If you used a Home shortcut for Recent apps, check **Button shortcuts** after updating. Sidekey chooses the first free Back gesture in the order hold, double tap, triple tap. If all three are assigned, Recent apps stays off until you choose one.
 
-The first preview uses an Android debug signing certificate with app debugging disabled. Compare the APK’s SHA-256 with the checksum on its release page if you need to verify the file.
+Starting with 0.13.1, Android 9 and newer use a dedicated release key. The APK includes the signing history so Android can update earlier official installs in place. Android 8 and 8.1 continue to use the original certificate. If an update fails, keep Sidekey installed and report the Android version and error message.
