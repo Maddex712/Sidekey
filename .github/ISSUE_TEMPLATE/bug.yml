@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a problem with Sidekey on your handheld
+body:
+  - type: markdown
+    attributes:
+      value: "Please check [troubleshooting](https://github.com/Maddex712/Sidekey/blob/main/docs/GUIDE.md#troubleshooting) first. Omit passwords, pairing codes, device addresses and private notifications."
+  - type: input
+    id: device
+    attributes:
+      label: Handheld, Android version and firmware
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Sidekey version
+      placeholder: "0.12"
+    validations:
+      required: true
+  - type: textarea
+    id: issue
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the app or game, the buttons you pressed and whether it also happens using touch.
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Relevant settings
+      description: Include the panel background, button mapping, Shizuku status or ClusterTune version where relevant.

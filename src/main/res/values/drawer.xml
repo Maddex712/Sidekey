@@ -1,0 +1,14 @@
+<resources>
+    <style name="SidekeyDrawer" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/DrawerMotion</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+    <style name="DrawerMotion">
+        <item name="android:windowEnterAnimation">@anim/slide_in</item>
+        <item name="android:windowExitAnimation">@anim/slide_out</item>
+    </style>
+</resources>

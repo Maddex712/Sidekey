@@ -1,0 +1,32 @@
+# Building Sidekey
+
+[Install the ready-made APK](https://github.com/Maddex712/Sidekey/releases/latest) if you only want to run Sidekey.
+
+Use JDK 17 or 21, Android SDK platform 34 and build tools 34.0.0. Set `ANDROID_HOME` or put `sdk.dir` in a local `local.properties` file. The project includes the Gradle wrapper.
+
+### Android build
+
+```sh
+./gradlew assemblePreview lintPreview
+adb install -r build/outputs/apk/preview/Sidekey-preview.apk
+```
+
+On Windows use `.\gradlew.bat assemblePreview lintPreview`. The preview variant disables debugging and uses the builder’s local Android debug certificate. An APK signed on another machine generally cannot update an installed release. Use a separate test device or Android user if you need to preserve existing settings. Keep signing keys private.
+
+### Button recognition tests
+
+Run these from the repository root with the same JDK on the path for both commands.
+
+```sh
+javac -d build/checks src/main/java/dev/maddex/sidekey/BackGesture.java checks/BackGestureTest.java
+java -ea -cp build/checks dev.maddex.sidekey.BackGestureTest
+```
+
+For a device check, use real hardware buttons. Injected Android key events can bypass the accessibility filter. Check an ordinary single tap, the assigned gesture, a canceled hold, closing with B, and screen lock.
+
+### Integration boundaries
+
+- `Keys` owns the accessibility window. `BackGesture` recognizes sequences using input timestamps. `Panel` and `Dashboard` handle navigation and pinned controls.
+- `Bridge` connects to the Shizuku service. Keep `IControl` and `Control` restricted to specific operations. Increment the user-service version in `Bridge` when changing the interface.
+- `Tuning` reads profiles and active limits from ClusterTune. `GameRules` watches app changes only when profiles exist. Check the foreground package before applying settings.
+- Use USB debugging when testing wireless power switches. Changing Wi-Fi can end a wireless debugging session.
