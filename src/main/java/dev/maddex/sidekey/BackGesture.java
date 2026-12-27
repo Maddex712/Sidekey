@@ -19,15 +19,15 @@ final class BackGesture {
     static final int BACK=0,HOME=1;
     static final long NEVER=Long.MAX_VALUE;
     static final class Button {
-        boolean down,used,inside;
+        boolean down,used,inside,openedRecents;
         int taps;
-        long due=NEVER;
-        void clear(){down=used=inside=false;taps=0;due=NEVER;}
+        long pressedAt,releasedAt,due=NEVER;
+        void clear(){down=used=inside=openedRecents=false;taps=0;due=NEVER;}
     }
     final Button[] buttons={new Button(),new Button()};
     final Consumer<Action> send;
     final java.util.EnumMap<Shortcut,Action> bindings=new java.util.EnumMap<>(Shortcut.class);
-    long gap=330,hold=550,closed=-1;
+    long gap=330,hold=550,closed=-1,guardHomeUntil=-1;
     BackGesture(Consumer<Action> send){this.send=send;configure(Shortcut.BACK_TWO,Shortcut.HOME_HOLD,330,550);}
     void configure(Shortcut panel,Shortcut tasks,long interval,long duration){
         reset();
@@ -38,7 +38,7 @@ final class BackGesture {
     void bind(Shortcut s,Action action){
         if(s!=Shortcut.OFF)bindings.putIfAbsent(s,action);
     }
-    void reset(){for(Button b:buttons)b.clear();closed=-1;}
+    void reset(){for(Button b:buttons)b.clear();closed=guardHomeUntil=-1;}
     boolean assigned(Shortcut s){return bindings.containsKey(s);}
     boolean matches(int key,int count){
         for(Shortcut s:bindings.keySet())if(s.key==key&&s.count==count)return true;
@@ -53,14 +53,23 @@ final class BackGesture {
             b.used=b.down;
             b.due=NEVER;b.taps=0;
         }
-        for(Shortcut s:bindings.keySet())if(s.key==key&&s.count==count){send.accept(bindings.get(s));break;}
+        for(Shortcut s:bindings.keySet())if(s.key==key&&s.count==count){
+            Action action=bindings.get(s);
+            if(action==Action.RECENTS&&(key==HOME||s==Shortcut.BOTH)){
+                if(buttons[HOME].down)buttons[HOME].openedRecents=true;
+                else guardHomeUntil=buttons[HOME].releasedAt+gap;
+            }
+            send.accept(action);
+            break;
+        }
     }
     void finish(int key){
         Button b=buttons[key];
         int taps=b.taps;
+        boolean trailingHome=key==HOME&&b.pressedAt<guardHomeUntil;
         b.clear();
         if(taps>=2&&matches(key,taps))fire(key,taps);
-        else if(taps>0)send.accept(key==HOME?Action.HOME:Action.BACK);
+        else if(taps>0&&!trailingHome)send.accept(key==HOME?Action.HOME:Action.BACK);
     }
     long deadline(){return Math.min(buttons[0].due,buttons[1].due);}
     void advance(long at){
@@ -73,6 +82,10 @@ final class BackGesture {
     void press(int key,long at,boolean inside){
         advance(at);
         Button b=buttons[key],other=buttons[1-key];
+        // A long press with no hold binding can still go Home on its own,
+        // but it cannot be the first tap of the next sequence.
+        if(key==HOME&&b.taps>0&&b.releasedAt-b.pressedAt>=hold)b.taps=0;
+        b.pressedAt=at;
         b.down=true;b.due=NEVER;b.used=false;b.inside=inside&&key==BACK;
         if(key==BACK&&!inside&&closed>=0&&at-closed<=180){
             closed=-1;b.used=true;return;
@@ -88,8 +101,12 @@ final class BackGesture {
         if(!b.down)return;
         if(canceled){b.clear();return;}
         advance(at);
-        b.down=false;b.due=NEVER;
-        if(b.used){b.clear();return;}
+        b.down=false;b.releasedAt=at;b.due=NEVER;
+        if(b.used){
+            // Only suppress a stray single Home. Chords, holds and assigned taps still work.
+            if(b.openedRecents)guardHomeUntil=at+gap;
+            b.clear();return;
+        }
         if(b.inside){b.clear();send.accept(Action.RETURN);return;}
         b.taps++;
         if(matches(key,3)&&b.taps<3||matches(key,2)&&b.taps<2)b.due=at+gap;

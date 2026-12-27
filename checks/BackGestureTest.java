@@ -38,6 +38,28 @@ public class BackGestureTest {
         tap(1,0);tap(1,140);expect();g.advance(600);expect(OPEN);
         tap(1,650);tap(1,810);tap(1,980);expect(RECENTS);
         tap(1,1400);g.reset();g.advance(2100);expect();
+        // Odin 3, hold followed by two short presses from the built-in Home button.
+        g.configure(BACK_TWO,HOME_TWO,330,550);
+        g.press(1,0,false);g.release(1,1820,false);
+        g.press(1,2007,false);g.release(1,2090,false);expect();
+        g.press(1,2139,false);g.release(1,2222,false);g.advance(2700);expect(RECENTS);
+        // An isolated unassigned hold still goes Home.
+        g.press(1,3200,false);g.release(1,4200,false);g.advance(4600);expect(HOME);
+        // A stray third tap must not undo Recents. An intentional later tap works.
+        tap(1,5000);tap(1,5110);tap(1,5200);g.advance(5600);expect(RECENTS);
+        tap(1,5700);g.advance(6100);expect(HOME);
+        // Thor, hold Home then press again during the overview transition.
+        g.configure(BACK_TWO,HOME_HOLD,330,550);
+        g.press(1,0,false);g.advance(555);g.release(1,915,false);
+        tap(1,1065);expect(RECENTS);
+        tap(1,1245);expect(HOME);
+        // A mapped shortcut still takes precedence over the single-tap guard.
+        g.bind(HOME_TWO,CAPTURE);
+        g.press(1,2000,false);g.release(1,2670,false);tap(1,2780);tap(1,2910);expect(RECENTS,CAPTURE);
+        // With a hold mapped as well, the double-tap action fires on release.
+        g.configure(BACK_TWO,HOME_TWO,330,550);g.bind(HOME_HOLD,MUTE);
+        tap(1,0);tap(1,100);tap(1,200);g.advance(600);expect(RECENTS);
+        g.press(1,700,false);g.release(1,1400,false);expect(MUTE);
         g.configure(OFF,OFF,330,550);
         if(g.handles(0)||g.handles(1))throw new AssertionError("Disabled shortcuts intercepted");
         g.bind(BACK_HOLD,CAPTURE);g.bind(BACK_TWO,MUTE);g.bind(HOME_THREE,SWITCH);g.bind(BOTH,RECORD);
