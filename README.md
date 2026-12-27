@@ -30,9 +30,9 @@
 
 Android 8+ &nbsp; · &nbsp; Touch and controller &nbsp; · &nbsp; Built for AYN Thor and Odin 3
 
-<img src="docs/sidekey.gif" width="960" alt="Sidekey on Odin 3. The right-hand panel opens Hardware, moves through performance, fan and refresh rate, then shows Tools.">
+https://github.com/user-attachments/assets/0e2291a3-aa9e-4940-a1a4-ebead5938330
 
-<sub>The live panel over Sidekey’s built-in walkthrough on an Odin 3. <a href="controls.png">View a still image</a></sub>
+<sub>15 seconds on the Odin 3 · Unmute for sound</sub>
 
 </div>
 
@@ -56,6 +56,8 @@ You can open the panel, adjust media volume and browse Recent apps without Shizu
 | Hold for 550 ms | Show Android’s [Recent apps](#recent-apps) |
 
 ### In the panel
+
+[Watch the panel walkthrough](docs/sidekey.gif) · [View a screenshot](controls.png)
 
 | Button | Action |
 | --- | --- |
