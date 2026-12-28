@@ -3,7 +3,7 @@ package dev.maddex.sidekey;
 /** Only a dedicated Android overview activity may own these buttons. */
 final class RecentsSession {
     private boolean waiting,active;
-    private int pressed;
+    private int pressed, direction;
     private long dismissReadyAt;
 
     static boolean isOverview(String pkg,String name){
@@ -17,7 +17,7 @@ final class RecentsSession {
     }
     void reset(){
         waiting=active=false;
-        pressed=0;
+        pressed=direction=0;
         dismissReadyAt=0;
     }
     boolean listening(){return waiting||active;}
@@ -28,6 +28,16 @@ final class RecentsSession {
             waiting=false;
             active=true;
         }else if(active)reset();
+    }
+    // HAT_X is the D-pad on controllers that don't send arrow keys. One
+    // step per tilt, with a dead zone so stick drift cannot move a card.
+    int move(float hat,float stick){
+        if(!active)return 0;
+        float x=Math.abs(hat)>=.5f?Math.signum(hat):stick;
+        if(Math.abs(x)<.35f)direction=0;
+        int next=x<=-.7f?-1:x>=.7f?1:0;
+        if(next==0||next==direction)return 0;
+        return direction=next;
     }
     void down(int code,long time,boolean dismiss){
         if(active&&(!dismiss||time>=dismissReadyAt))pressed=code;

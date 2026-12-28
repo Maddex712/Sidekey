@@ -25,7 +25,11 @@ final class GameRules {
         AccessibilityServiceInfo info=keys.getServiceInfo();
         if(info==null)return;
         int types=watchingProfiles||keys.overview.listening()?AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED:0;
-        if(info.eventTypes==types)return;
+        if(Build.VERSION.SDK_INT>=34){
+            int sources=keys.overview.active()?android.view.InputDevice.SOURCE_JOYSTICK:0;
+            if(info.eventTypes==types&&info.getMotionEventSources()==sources)return;
+            info.setMotionEventSources(sources);
+        }else if(info.eventTypes==types)return;
         info.eventTypes=types;
         keys.setServiceInfo(info);
     }

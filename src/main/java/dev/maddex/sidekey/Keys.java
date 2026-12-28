@@ -115,6 +115,9 @@ public class Keys extends AccessibilityService {
         if(monitor!=null)monitor.dispose();
         super.onDestroy();
     }
+    @Override public void onMotionEvent(MotionEvent event){
+        if(root==null)overview.motion(event);
+    }
     protected boolean onKeyEvent(KeyEvent e){
         if(root==null&&overview.button(e))return true;
         int key=switch(e.getKeyCode()){

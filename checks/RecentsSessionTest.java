@@ -5,6 +5,25 @@ public class RecentsSessionTest {
     static final int A=96,B=97,X=99;
     public static void main(String[] args){
         RecentsSession s=new RecentsSession();
+        assert s.move(-1,0)==0;
+        s.begin();
+        assert s.move(1,0)==0;
+        s.window(LAUNCHER,RECENTS);
+        assert s.move(-1,0)==-1;
+        assert s.move(-1,0)==0;
+        assert s.move(1,0)==1;
+        assert s.move(0,0)==0;
+        assert s.move(0,.4f)==0;
+        assert s.move(0,.9f)==1;
+        assert s.move(0,.55f)==0;
+        assert s.move(0,1)==0;
+        assert s.move(-1,1)==-1;
+        s.window("example.game","GameActivity");
+        assert s.move(1,0)==0;
+        s.begin();
+        s.window(LAUNCHER,RECENTS);
+        assert s.move(-1,0)==-1;
+        s.reset();
         // An ordinary launch of the launcher or an app mimicking the class cannot arm the filter.
         s.window(LAUNCHER,RECENTS);
         assert !s.listening();

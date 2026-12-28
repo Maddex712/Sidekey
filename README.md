@@ -77,7 +77,7 @@ Hold **Back** or choose **Tools → Switch apps → Recent apps**. On supported 
 
 | Button | Action |
 | --- | --- |
-| **← / →** | Browse app cards |
+| **← / →** | Browse app cards. On Android 14 and later, you can also use the left stick. |
 | **A** | Open the selected app |
 | **X** | Dismiss the selected card, like swiping it away. Requires [Shizuku](docs/GUIDE.md#shizuku) |
 | **B** | Leave Recent apps |

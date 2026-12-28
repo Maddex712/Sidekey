@@ -22,6 +22,7 @@ final class Overview {
 
     Overview(Keys keys){this.keys=keys;}
     boolean listening(){return session.listening();}
+    boolean active(){return session.active();}
     void open(){
         if(Keys.active!=keys||!keys.unlocked())return;
         keys.dismiss();
@@ -57,6 +58,7 @@ final class Overview {
         boolean wasActive=session.active();
         session.window(pkg,name);
         if(!wasActive&&session.active()){
+            keys.rules.updateEvents();
             renew();
             main.postDelayed(showHelp,230);
         }else if(!listening()){
@@ -80,7 +82,7 @@ final class Overview {
         bar.setBackground(bar.gradient(GradientDrawable.Orientation.TOP_BOTTOM,16,0xf02a292e,0xf017171b));
         bar.hint(bar,"‹  ›","Browse");
         if(Build.VERSION.SDK_INT>=33||Bridge.helper!=null)bar.hint(bar,"A","Open");
-        if(Bridge.helper!=null)bar.hint(bar,"X","Dismiss");
+        bar.hint(bar,"X",Bridge.helper!=null?"Dismiss":"Needs Shizuku");
         bar.hint(bar,"B","Back");
         bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         WindowManager.LayoutParams params=new WindowManager.LayoutParams(-2,bar.dp(31),
@@ -93,6 +95,21 @@ final class Overview {
         try{wm.addView(bar,params);}catch(RuntimeException unavailable){return;}
         help=bar;
         bar.setAlpha(0);bar.animate().alpha(1).setDuration(120).start();
+    }
+    void motion(MotionEvent event){
+        if(!active()||!event.isFromSource(InputDevice.SOURCE_JOYSTICK))return;
+        if(event.getActionMasked()==MotionEvent.ACTION_CANCEL){session.move(0,0);return;}
+        if(event.getActionMasked()!=MotionEvent.ACTION_MOVE)return;
+        for(int i=0;i<event.getHistorySize();i++)
+            move(event.getHistoricalAxisValue(MotionEvent.AXIS_HAT_X,i),event.getHistoricalAxisValue(MotionEvent.AXIS_X,i));
+        move(event.getAxisValue(MotionEvent.AXIS_HAT_X),event.getAxisValue(MotionEvent.AXIS_X));
+    }
+    private void move(float hat,float stick){
+        int direction=session.move(hat,stick);
+        if(Build.VERSION.SDK_INT<34||direction==0)return;
+        if(!keys.unlocked()){stop();return;}
+        renew();
+        keys.performGlobalAction(direction<0?GLOBAL_ACTION_DPAD_LEFT:GLOBAL_ACTION_DPAD_RIGHT);
     }
     boolean button(KeyEvent event){
         if(!session.active())return false;
@@ -109,10 +126,16 @@ final class Overview {
                 keys.performGlobalAction(GLOBAL_ACTION_BACK);
             }else if(code==KeyEvent.KEYCODE_BUTTON_A&&Build.VERSION.SDK_INT>=33
                     &&keys.performGlobalAction(GLOBAL_ACTION_DPAD_CENTER)){
-                stop();
+                opening();
             }else send(dismiss);
         }
         return true;
+    }
+    // A successful key dispatch may only give the first card focus. Let
+    // the window change end the session, with a short fallback on exit.
+    private void opening(){
+        main.removeCallbacks(timeout);
+        main.postDelayed(timeout,2400);
     }
     private void send(boolean dismiss){
         int token=generation;
@@ -129,7 +152,7 @@ final class Overview {
             main.post(()->{
                 if(token!=generation)return;
                 if(!sent)Bridge.toast(keys,control==null?"Connect Shizuku for this button":"Recent apps action unavailable");
-                else if(!dismiss)stop();
+                else if(!dismiss)opening();
             });
         });
     }

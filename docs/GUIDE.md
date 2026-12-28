@@ -48,7 +48,9 @@ If you need a faster single Back response, assign the panel to **Hold Back** and
 
 ### Recent apps
 
-Hold Back or open **Tools → Switch apps → Recent apps**. Press **← / →** to move between cards, **A** to open one, **X** to dismiss one, or **B** to leave. Dismissing a card works like swiping it away. X requires [Shizuku](#shizuku). A may also require it on older versions of Android.
+Hold Back or open **Tools → Switch apps → Recent apps**. Press **← / →** to move between cards, **A** to open one, **X** to dismiss one, or **B** to leave. Dismissing a card works like swiping it away. If the guide shows **X Needs Shizuku**, [start Shizuku and authorize Sidekey](#shizuku). A may also require it on older versions of Android.
+
+Open at least two apps to try browsing. On Android 14 and later, Sidekey also handles D-pads that send joystick input. You can tilt the left stick to move one card, then return it to center before moving again. Sidekey only requests joystick input while the supported overview is active.
 
 The extra buttons work when Android opens a dedicated Quickstep or System UI overview. If your launcher uses its own switcher, use its native controls. After a minute without button input, reopen Recent apps to reactivate Sidekey’s controls.
 
